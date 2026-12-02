@@ -265,32 +265,149 @@
     var figs = app.querySelectorAll(".foto");
     for (var i = 0; i < figs.length; i++) figs[i].style.transform = "rotate(" + rnd(-1.8, 1.8) + "deg)";
     renderChrome();
+    if (state.stage === "result" || state.stage === "download") prepareCard();
   }
 
-  /* ---------- compartilhar ---------- */
+  /* ---------- compartilhar (imagem do resultado + texto) ---------- */
+  var CARD_BG = { arquiteta: "#D9C29A", provocadora: "#A8392F", sonhadora: "#A9B3A5", guardia: "#2F4F6B", rasgadora: "#F4DFA8", poeta: "#232019" };
+  var CARD_FG = { arquiteta: "#3b3322", provocadora: "#F6EEDD", sonhadora: "#26301f", guardia: "#F0EBDD", rasgadora: "#3b3322", poeta: "#EDE7D6" };
+
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var i = new Image();
+      i.onload = function () { res(i); };
+      i.onerror = rej;
+      i.src = src;
+    });
+  }
+  function wrapText(ctx, text, maxW) {
+    var words = text.split(" "), lines = [], line = "";
+    words.forEach(function (w) {
+      var t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else { line = t; }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function fitFont(ctx, text, weight, size, family, maxW) {
+    do { ctx.font = weight + " " + size + "px " + family; size -= 2; } while (ctx.measureText(text).width > maxW && size > 30);
+  }
+
+  function drawCard() {
+    var t = T(), p = t.profiles[state.primary], slug = SLUG[state.primary];
+    var fontsReady = Promise.all([
+      document.fonts.load('700 70px Fraunces'), document.fonts.load('500 46px Fraunces'),
+      document.fonts.load('italic 400 40px Fraunces'), document.fonts.load('34px "Special Elite"')
+    ]).catch(function () { /* usa a fonte reserva */ });
+    return Promise.all([
+      loadImg("img/resultado-" + slug + ".jpg"), loadImg("img/faixa-" + slug + ".jpg"),
+      loadImg("img/fita-1.png"), loadImg("img/fita-2.png"), fontsReady
+    ]).then(function (r) {
+      var art = r[0], faixa = r[1], f1 = r[2], f2 = r[3];
+      var W = 1080, H = 1920;
+      var c = document.createElement("canvas"); c.width = W; c.height = H;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = CARD_BG[slug]; ctx.fillRect(0, 0, W, H);
+
+      /* faixa no topo */
+      ctx.save(); ctx.shadowColor = "rgba(35,32,25,.3)"; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      var srcW = 200 * (W / 130);
+      ctx.drawImage(faixa, (faixa.width - srcW) / 2, 0, srcW, faixa.height, 0, 50, W, 130);
+      ctx.restore();
+
+      /* foto presa com fita */
+      ctx.save(); ctx.translate(540, 625); ctx.rotate(-0.022);
+      ctx.shadowColor = "rgba(35,32,25,.32)"; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = "#FBF8EF"; ctx.fillRect(-420, -420, 840, 886);
+      ctx.shadowColor = "transparent";
+      ctx.drawImage(art, -396, -396, 792, 792);
+      ctx.fillStyle = "#232019"; ctx.font = '30px "Special Elite", monospace'; ctx.textBaseline = "alphabetic";
+      ctx.fillText(t.ui["Legenda das artes"], -396, 442);
+      ctx.save(); ctx.translate(-400, -420); ctx.rotate(-0.25); ctx.drawImage(f1, -110, -30, 230, 230 * f1.height / f1.width); ctx.restore();
+      ctx.save(); ctx.translate(400, -415); ctx.rotate(0.2); ctx.drawImage(f2, -120, -30, 240, 240 * f2.height / f2.width); ctx.restore();
+      ctx.restore();
+
+      /* bloco de papel com o nome e a frase */
+      var BLK = 1135;
+      var names = p.names, x0 = 100, bw = 880, tx = 150, maxW = 780, y = BLK + 112;
+      fitFont(ctx, names[0], "700", 76, "Fraunces, Georgia, serif", maxW);
+      var f1font = ctx.font;
+      var f2font = null;
+      if (names[1]) { fitFont(ctx, names[1], "500", 48, "Fraunces, Georgia, serif", maxW); f2font = ctx.font; }
+      ctx.font = 'italic 400 40px Fraunces, Georgia, serif';
+      var lines = wrapText(ctx, p.phrase, maxW);
+      var bh = 112 + (names[1] ? 62 : 0) + 24 + lines.length * 52 + 56;
+      ctx.save(); ctx.shadowColor = "rgba(35,32,25,.3)"; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 7;
+      ctx.fillStyle = "#FBF8EF"; ctx.beginPath();
+      var j = [7, 1, 6, 0, 5, 1, 7, 0, 5, 1, 6, 0, 4, 1], k;
+      ctx.moveTo(x0, BLK + j[0]);
+      for (k = 1; k < j.length; k++) ctx.lineTo(x0 + (bw * k) / (j.length - 1), BLK + j[k]);
+      for (k = j.length - 1; k >= 0; k--) ctx.lineTo(x0 + (bw * k) / (j.length - 1), BLK + bh - j[(k + 5) % j.length]);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#232019"; ctx.textBaseline = "alphabetic";
+      ctx.font = f1font; ctx.fillText(names[0], tx, y);
+      if (names[1]) { y += 62; ctx.font = f2font; ctx.fillText(names[1], tx, y); }
+      y += 76; ctx.fillStyle = "#2F4F6B"; ctx.font = 'italic 400 40px Fraunces, Georgia, serif';
+      lines.forEach(function (l) { ctx.fillText(l, tx, y); y += 52; });
+
+      /* pé: convite e perfis */
+      ctx.fillStyle = CARD_FG[slug]; ctx.textAlign = "center";
+      fitFont(ctx, t.title, "700", 58, "Fraunces, Georgia, serif", 940);
+      var fy = Math.min(BLK + bh + 105, 1690);
+      ctx.fillText(t.title, W / 2, fy);
+      ctx.font = '32px "Special Elite", monospace';
+      ctx.fillText("@ritapirescollage  @redecollagebrasil", W / 2, fy + 64);
+      return new Promise(function (res2) { c.toBlob(res2, "image/png"); });
+    });
+  }
+
+  var cardFile = null, cardKey = "";
+  function prepareCard() {
+    if (!state.primary) return Promise.resolve(null);
+    var key = state.primary + state.lang;
+    if (cardFile && cardKey === key) return Promise.resolve(cardFile);
+    return drawCard().then(function (blob) {
+      if (!blob) return null;
+      cardKey = key;
+      cardFile = new File([blob], "colagista-" + SLUG[state.primary] + "-ritapirescollage.png", { type: "image/png" });
+      return cardFile;
+    }).catch(function () { return null; });
+  }
+
   function shareText() {
     var t = T(), names = t.profiles[state.primary].names.join(" / ");
     var link = location.href.split("#")[0].split("?")[0] + "?lang=" + state.lang;
     return { text: t.ui["Texto de compartilhamento"].replace("{nome}", names).replace("{link}", link), url: link };
   }
+  function copyText(txt, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* nada */ }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+  }
   function share() {
     var s = shareText(), t = T();
     var toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    if (navigator.share && toque) {
-      navigator.share({ text: s.text }).catch(function () { /* cancelado */ });
-      return;
-    }
-    function ok() { toast(t.ui["Texto copiado"]); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(s.text).then(ok, fallback);
-    } else { fallback(); }
-    function fallback() {
-      var ta = document.createElement("textarea");
-      ta.value = s.text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); ok(); } catch (e) { /* nada */ }
-      document.body.removeChild(ta);
-    }
+    prepareCard().then(function (file) {
+      if (toque && navigator.share) {
+        var data = { text: s.text };
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+        return navigator.share(data).catch(function () { /* cancelado */ });
+      }
+      /* computador: baixa a imagem e copia o texto */
+      if (file) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+      copyText(s.text, function () { toast(t.ui["Texto copiado"]); });
+    });
   }
 
   /* ---------- eventos ---------- */
