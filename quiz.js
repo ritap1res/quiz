@@ -218,9 +218,9 @@
   }
 
   var EXTRA = {
-    pt: { cta: "Venha descobrir o seu. Link na bio.", dica: "No computador, o botão baixa a imagem do seu resultado e copia o texto. É só postar no Instagram e colar a legenda.", feito: "Imagem baixada e texto copiado. Poste a imagem no Instagram e cole o texto na legenda." },
-    es: { cta: "Ven a descubrir el tuyo. Link en la bio.", dica: "En el ordenador, el botón descarga la imagen de tu resultado y copia el texto. Solo súbela a Instagram y pega el texto.", feito: "Imagen descargada y texto copiado. Sube la imagen a Instagram y pega el texto en el pie." },
-    en: { cta: "Come find yours. Link in bio.", dica: "On a computer, the button downloads your result image and copies the text. Just post it on Instagram and paste the caption.", feito: "Image downloaded and text copied. Post the image on Instagram and paste the text as the caption." }
+    pt: { cta: "Venha descobrir o seu.", bio: "Link na bio de @ritapirescollage", dica: "No computador, o botão baixa a imagem do seu resultado e copia o texto. É só postar no Instagram e colar a legenda.", feito: "Imagem baixada e texto copiado. Poste a imagem no Instagram e cole o texto na legenda." },
+    es: { cta: "Ven a descubrir el tuyo.", bio: "Link en la bio de @ritapirescollage", dica: "En el ordenador, el botón descarga la imagen de tu resultado y copia el texto. Solo súbela a Instagram y pega el texto.", feito: "Imagen descargada y texto copiado. Sube la imagen a Instagram y pega el texto en el pie." },
+    en: { cta: "Come find yours.", bio: "Link in the bio of @ritapirescollage", dica: "On a computer, the button downloads your result image and copies the text. Just post it on Instagram and paste the caption.", feito: "Image downloaded and text copied. Post the image on Instagram and paste the text as the caption." }
   };
   function isTouch() { return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }
   function shareHint() {
@@ -363,12 +363,15 @@
       /* pé: convite e perfis */
       ctx.fillStyle = CARD_FG[slug]; ctx.textAlign = "center";
       fitFont(ctx, t.title, "700", 58, "Fraunces, Georgia, serif", 940);
-      var fy = Math.min(BLK + bh + 95, 1580);
+      var fy = Math.min(BLK + bh + 90, 1530);
+      var ex = EXTRA[state.lang] || EXTRA.pt;
       ctx.fillText(t.title, W / 2, fy);
       ctx.font = 'italic 400 42px Fraunces, Georgia, serif';
-      ctx.fillText((EXTRA[state.lang] || EXTRA.pt).cta, W / 2, fy + 58);
+      ctx.fillText(ex.cta, W / 2, fy + 56);
+      ctx.font = '34px "Special Elite", monospace';
+      ctx.fillText(ex.bio, W / 2, fy + 108);
       ctx.font = '32px "Special Elite", monospace';
-      ctx.fillText("@ritapirescollage  @redecollagebrasil", W / 2, fy + 112);
+      ctx.fillText("@redecollagebrasil", W / 2, fy + 156);
       return new Promise(function (res2) { c.toBlob(res2, "image/png"); });
     });
   }
