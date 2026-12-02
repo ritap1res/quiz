@@ -48,7 +48,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 5500);
   }
 
   /* ---------- estado ---------- */
@@ -212,9 +212,19 @@
       "</div>" +
       '<div class="botoes entra" style="--i:5">' +
         '<button class="botao" data-act="kit">' + esc(t.buttons[3]) + "</button>" +
-        '<button class="botao papel-btn" data-act="share">' + esc(t.buttons[4]) + "</button>" +
+        '<button class="botao papel-btn" data-act="share">' + esc(t.buttons[4]) + "</button>" + shareHint() +
         '<button class="link" data-act="restart">' + esc(t.buttons[5]) + "</button>" +
       "</div></section>";
+  }
+
+  var EXTRA = {
+    pt: { cta: "Venha descobrir o seu. Link na bio.", dica: "No computador, o botão baixa a imagem do seu resultado e copia o texto. É só postar no Instagram e colar a legenda.", feito: "Imagem baixada e texto copiado. Poste a imagem no Instagram e cole o texto na legenda." },
+    es: { cta: "Ven a descubrir el tuyo. Link en la bio.", dica: "En el ordenador, el botón descarga la imagen de tu resultado y copia el texto. Solo súbela a Instagram y pega el texto.", feito: "Imagen descargada y texto copiado. Sube la imagen a Instagram y pega el texto en el pie." },
+    en: { cta: "Come find yours. Link in bio.", dica: "On a computer, the button downloads your result image and copies the text. Just post it on Instagram and paste the caption.", feito: "Image downloaded and text copied. Post the image on Instagram and paste the text as the caption." }
+  };
+  function isTouch() { return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }
+  function shareHint() {
+    return isTouch() ? "" : '<p class="dica-share" style="font-size:14px;line-height:1.45;margin:10px 0 0;text-align:center;color:var(--rodape)">' + esc((EXTRA[state.lang] || EXTRA.pt).dica) + "</p>";
   }
 
   function viewDownload() {
@@ -225,7 +235,7 @@
         "<h2>" + esc(t.ui["Sucesso"]) + "</h2>" +
         '<a class="botao" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center" href="' + href + '" download>' + esc(t.ui["Botão do formulário"]) + "</a>" +
         '<div class="nota-cel"><p>' + fmt(t.ui["No celular"]) + "</p></div>" +
-        '<button class="botao papel-btn" style="margin-top:22px" data-act="share">' + esc(t.buttons[4]) + "</button>" +
+        '<button class="botao papel-btn" style="margin-top:22px" data-act="share">' + esc(t.buttons[4]) + "</button>" + shareHint().replace("var(--rodape)", "var(--tinta)") +
       "</div>" +
       '<div class="voltar fora-papel"><button class="link" data-act="back-result">&larr; ' + esc(t.buttons[2]) + "</button></div></section>";
   }
@@ -353,10 +363,12 @@
       /* pé: convite e perfis */
       ctx.fillStyle = CARD_FG[slug]; ctx.textAlign = "center";
       fitFont(ctx, t.title, "700", 58, "Fraunces, Georgia, serif", 940);
-      var fy = Math.min(BLK + bh + 105, 1690);
+      var fy = Math.min(BLK + bh + 95, 1580);
       ctx.fillText(t.title, W / 2, fy);
+      ctx.font = 'italic 400 42px Fraunces, Georgia, serif';
+      ctx.fillText((EXTRA[state.lang] || EXTRA.pt).cta, W / 2, fy + 58);
       ctx.font = '32px "Special Elite", monospace';
-      ctx.fillText("@ritapirescollage  @redecollagebrasil", W / 2, fy + 64);
+      ctx.fillText("@ritapirescollage  @redecollagebrasil", W / 2, fy + 112);
       return new Promise(function (res2) { c.toBlob(res2, "image/png"); });
     });
   }
@@ -406,7 +418,7 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       }
-      copyText(s.text, function () { toast(t.ui["Texto copiado"]); });
+      copyText(s.text, function () { toast((EXTRA[state.lang] || EXTRA.pt).feito); });
     });
   }
 
