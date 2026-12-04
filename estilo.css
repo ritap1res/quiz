@@ -218,3 +218,12 @@ footer .traducao { font-size: 14.5px; margin: 10px 0 0; }
 
 /* botão claro sobre o papel: ganha contorno para aparecer */
 .papel .papel-btn { border: 2px solid var(--tinta); border-bottom-width: 4px; }
+
+/* ---------- convite de e-mail ---------- */
+.news { margin-top: 28px; padding-top: 22px; border-top: 2px dotted var(--salvia); text-align: left; }
+.news h3 { font-size: 22px; line-height: 1.25; }
+.news input[type="email"] { width: 100%; font: inherit; font-size: 17px; padding: 12px; margin-bottom: 12px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); }
+.news label { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
+.news label input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; }
+.news .news-nota { font-size: 14px; line-height: 1.5; }
+.news .isca { position: absolute; left: -9999px; }

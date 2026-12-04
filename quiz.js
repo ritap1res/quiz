@@ -227,6 +227,46 @@
     return isTouch() ? "" : '<p class="dica-share" style="font-size:14px;line-height:1.45;margin:10px 0 0;text-align:center;color:var(--rodape)">' + esc((EXTRA[state.lang] || EXTRA.pt).dica) + "</p>";
   }
 
+  /* ---------- convite de e-mail (opcional) ---------- */
+  var EMAIL_APP = "https://script.google.com/macros/s/AKfycbxWJUxIQQ-tWfkFIlyPouNfdYcXVJcPTuPgOtci6se1ZiZvFCIEvb3jTnahJj9B8fH6/exec";
+  var NEWS = {
+    pt: { titulo: "Quer receber novidades de @ritapirescollage?", opcional: "(opcional)", campo: "seu e-mail", caixa: "Quero receber novidades sobre futuros projetos.", enviar: "Enviar", enviando: "Enviando…", ok: "Pronto! Obrigada.", erro: "Não deu certo. Tente de novo.", nota: "Seu e-mail fica só comigo. Para sair da lista, é só escrever para contato.ritapires@gmail.com.", mais: "Saiba mais", detalhe: "Responsável: Rita Pires Collage. Guardamos seu e-mail, o idioma, o resultado do quiz e a data, para enviar novidades sobre futuros projetos, com o seu consentimento. Não vendemos nem alugamos esses dados. Eles ficam em serviços do Google (planilha e e-mail), que podem usar servidores fora do Brasil. Você pode pedir para ver, corrigir ou apagar seus dados, ou retirar o consentimento, escrevendo para contato.ritapires@gmail.com." },
+    es: { titulo: "¿Quieres recibir novedades de @ritapirescollage?", opcional: "(opcional)", campo: "tu correo", caixa: "Quiero recibir novedades sobre futuros proyectos.", enviar: "Enviar", enviando: "Enviando…", ok: "¡Listo! Gracias.", erro: "No funcionó. Inténtalo de nuevo.", nota: "Tu correo queda solo conmigo. Para salir de la lista, escribe a contato.ritapires@gmail.com.", mais: "Saber más", detalhe: "Responsable: Rita Pires Collage. Guardamos tu correo, el idioma, el resultado del quiz y la fecha, para enviarte novedades sobre futuros proyectos, con tu consentimiento. No vendemos ni alquilamos estos datos. Quedan en servicios de Google (hoja de cálculo y correo), que pueden usar servidores fuera de tu país. Puedes pedir ver, corregir o eliminar tus datos, o retirar tu consentimiento, escribiendo a contato.ritapires@gmail.com." },
+    en: { titulo: "Would you like news from @ritapirescollage?", opcional: "(optional)", campo: "your email", caixa: "I want to receive news about future projects.", enviar: "Send", enviando: "Sending…", ok: "Done! Thank you.", erro: "That didn't work. Please try again.", nota: "Your email stays with me only. To leave the list, just write to contato.ritapires@gmail.com.", mais: "Learn more", detalhe: "Controller: Rita Pires Collage. We store your email, language, quiz result and date, to send you news about future projects, with your consent. We don't sell or rent this data. It is kept in Google services (spreadsheet and email), which may use servers outside your country. You can ask to see, correct or delete your data, or withdraw your consent, by writing to contato.ritapires@gmail.com." }
+  };
+  function newsBox() {
+    var n = NEWS[state.lang] || NEWS.pt;
+    return '<form class="news">' +
+      "<h3>" + esc(n.titulo) + "</h3><p>" + esc(n.opcional) + "</p>" +
+      '<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="' + esc(n.campo) + '" aria-label="' + esc(n.campo) + '">' +
+      '<label><input type="checkbox" name="consentimento" value="sim" required> ' + esc(n.caixa) + "</label>" +
+      '<input class="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button type="submit" class="botao papel-btn">' + esc(n.enviar) + "</button>" +
+      '<p class="news-resposta" role="status"></p>' +
+      '<p class="news-nota">' + esc(n.nota) + "</p>" +
+      '<details class="news-nota"><summary>' + esc(n.mais) + "</summary><p>" + esc(n.detalhe) + "</p></details></form>";
+  }
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f.classList.contains("news")) return;
+    e.preventDefault();
+    var n = NEWS[state.lang] || NEWS.pt;
+    var dados = new URLSearchParams(new FormData(f));
+    dados.set("idioma", state.lang);
+    dados.set("perfil", SLUG[state.primary]);
+    var botao = f.querySelector("button"), r = f.querySelector(".news-resposta");
+    botao.disabled = true;
+    r.textContent = n.enviando;
+    fetch(EMAIL_APP, { method: "POST", body: dados })
+      .then(function (res) { return res.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error();
+        r.textContent = n.ok;
+        f.reset();
+      })
+      .catch(function () { r.textContent = n.erro; botao.disabled = false; });
+  });
+
   function viewDownload() {
     var t = T(), slug = SLUG[state.primary];
     var href = "kits/kit-" + slug + "-ritapirescollage.zip";
@@ -236,6 +276,7 @@
         '<a class="botao" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center" href="' + href + '" download>' + esc(t.ui["Botão do formulário"]) + "</a>" +
         '<div class="nota-cel"><p>' + fmt(t.ui["No celular"]) + "</p></div>" +
         '<button class="botao papel-btn" style="margin-top:22px" data-act="share">' + esc(t.buttons[4]) + "</button>" + shareHint().replace("var(--rodape)", "var(--tinta)") +
+        newsBox() +
       "</div>" +
       '<div class="voltar fora-papel"><button class="link" data-act="back-result">&larr; ' + esc(t.buttons[2]) + "</button></div></section>";
   }
