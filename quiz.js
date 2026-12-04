@@ -459,15 +459,47 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
     else fallback();
   }
+  /* celular que não envia a imagem (ex.: navegador do Instagram): mostra na tela */
+  var VER = {
+    pt: { instr: "Segure o dedo na imagem para salvar, ou tire um print. Depois poste nos stories e marque @ritapirescollage e @redecollagebrasil.", copiar: "Copiar o texto com o link", copiado: "Texto copiado.", fechar: "Fechar" },
+    es: { instr: "Mantén el dedo sobre la imagen para guardarla, o haz una captura de pantalla. Después súbela a tus historias y etiqueta a @ritapirescollage y @redecollagebrasil.", copiar: "Copiar el texto con el enlace", copiado: "Texto copiado.", fechar: "Cerrar" },
+    en: { instr: "Press and hold the image to save it, or take a screenshot. Then post it to your stories and tag @ritapirescollage and @redecollagebrasil.", copiar: "Copy the text with the link", copiado: "Text copied.", fechar: "Close" }
+  };
+  function closeImage() {
+    var el = document.querySelector(".ver-imagem");
+    if (el) el.remove();
+  }
+  function showImage(file, text) {
+    var v = VER[state.lang] || VER.pt, reader = new FileReader();
+    reader.onload = function () {
+      closeImage();
+      var el = document.createElement("div");
+      el.className = "ver-imagem";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.innerHTML = '<button type="button" class="botao papel-btn fechar">' + esc(v.fechar) + "</button>" +
+        "<p>" + esc(v.instr) + "</p>" +
+        '<img src="' + reader.result + '" alt="' + esc(T().profiles[state.primary].names.join(" / ")) + '">' +
+        '<button type="button" class="botao copiar">' + esc(v.copiar) + "</button>";
+      el.querySelector(".fechar").onclick = closeImage;
+      el.querySelector(".copiar").onclick = function () { copyText(text, function () { toast(v.copiado); }); };
+      document.body.appendChild(el);
+    };
+    reader.readAsDataURL(file);
+  }
   function share() {
-    var s = shareText(), t = T();
-    var toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    var s = shareText();
+    var toque = isTouch();
     prepareCard().then(function (file) {
-      if (toque && navigator.share) {
-        var data = { text: s.text };
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
-        return navigator.share(data).catch(function () { /* cancelado */ });
+      if (toque && file) {
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ text: s.text, files: [file] }).catch(function (e) {
+            if (!e || e.name !== "AbortError") showImage(file, s.text); /* AbortError = a pessoa cancelou */
+          });
+        }
+        return showImage(file, s.text);
       }
+      if (toque && navigator.share) return navigator.share({ text: s.text }).catch(function () { /* cancelado */ });
       /* computador: baixa a imagem e copia o texto */
       if (file) {
         var a = document.createElement("a");
