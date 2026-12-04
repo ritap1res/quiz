@@ -461,9 +461,9 @@
   }
   /* celular que não envia a imagem (ex.: navegador do Instagram): mostra na tela */
   var VER = {
-    pt: { instr: "Segure o dedo na imagem para salvar, ou tire um print. Depois poste nos stories e marque @ritapirescollage e @redecollagebrasil.", copiar: "Copiar o texto com o link", copiado: "Texto copiado.", fechar: "Fechar" },
-    es: { instr: "Mantén el dedo sobre la imagen para guardarla, o haz una captura de pantalla. Después súbela a tus historias y etiqueta a @ritapirescollage y @redecollagebrasil.", copiar: "Copiar el texto con el enlace", copiado: "Texto copiado.", fechar: "Cerrar" },
-    en: { instr: "Press and hold the image to save it, or take a screenshot. Then post it to your stories and tag @ritapirescollage and @redecollagebrasil.", copiar: "Copy the text with the link", copiado: "Text copied.", fechar: "Close" }
+    pt: { instr: "Toque na imagem para ver em tela cheia e tire um print. Depois poste nos stories e marque @ritapirescollage e @redecollagebrasil.", copiar: "Copiar o texto com o link", copiado: "Texto copiado.", fechar: "Fechar" },
+    es: { instr: "Toca la imagen para verla en pantalla completa y haz una captura. Después súbela a tus historias y etiqueta a @ritapirescollage y @redecollagebrasil.", copiar: "Copiar el texto con el enlace", copiado: "Texto copiado.", fechar: "Cerrar" },
+    en: { instr: "Tap the image to see it full screen and take a screenshot. Then post it to your stories and tag @ritapirescollage and @redecollagebrasil.", copiar: "Copy the text with the link", copiado: "Text copied.", fechar: "Close" }
   };
   function closeImage() {
     var el = document.querySelector(".ver-imagem");
@@ -482,6 +482,7 @@
         '<img src="' + reader.result + '" alt="' + esc(T().profiles[state.primary].names.join(" / ")) + '">' +
         '<button type="button" class="botao copiar">' + esc(v.copiar) + "</button>";
       el.querySelector(".fechar").onclick = closeImage;
+      el.querySelector("img").onclick = function () { el.classList.toggle("so-arte"); };
       el.querySelector(".copiar").onclick = function () { copyText(text, function () { toast(v.copiado); }); };
       document.body.appendChild(el);
     };
