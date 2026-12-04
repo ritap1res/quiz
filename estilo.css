@@ -227,3 +227,5 @@ footer .traducao { font-size: 14.5px; margin: 10px 0 0; }
 .news label input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; }
 .news .news-nota { font-size: 14px; line-height: 1.5; }
 .news .isca { position: absolute; left: -9999px; }
+
+.contagem { font-size: 10px; line-height: 1.4; opacity: .75; }

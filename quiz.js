@@ -267,13 +267,25 @@
       .catch(function () { r.textContent = n.erro; botao.disabled = false; });
   });
 
+  /* ---------- contagem anônima (GoatCounter) ---------- */
+  var CONTAGEM = {
+    pt: "Este quiz conta visitas e downloads de forma anônima, sem cookies.",
+    es: "Este quiz cuenta visitas y descargas de forma anónima, sin cookies.",
+    en: "This quiz counts visits and downloads anonymously, without cookies."
+  };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-evento]");
+    if (!a || !window.goatcounter || !window.goatcounter.count) return;
+    window.goatcounter.count({ path: a.getAttribute("data-evento"), title: "Download do kit", event: true });
+  });
+
   function viewDownload() {
     var t = T(), slug = SLUG[state.primary];
     var href = "kits/kit-" + slug + "-ritapirescollage.zip";
     return '<section class="tela download">' +
       '<div class="papel rasgado entra" style="--i:0">' +
         "<h2>" + esc(t.ui["Sucesso"]) + "</h2>" +
-        '<a class="botao" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center" href="' + href + '" download>' + esc(t.ui["Botão do formulário"]) + "</a>" +
+        '<a class="botao" style="text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center" href="' + href + '" data-evento="download-' + slug + "-" + state.lang + '" download>' + esc(t.ui["Botão do formulário"]) + "</a>" +
         '<div class="nota-cel"><p>' + fmt(t.ui["No celular"]) + "</p></div>" +
         '<button class="botao papel-btn" style="margin-top:22px" data-act="share">' + esc(t.buttons[4]) + "</button>" + shareHint().replace("var(--rodape)", "var(--tinta)") +
         newsBox() +
@@ -289,6 +301,7 @@
     }).join("");
     rodape.innerHTML = '<div class="linha"><a class="insta" href="' + INSTAGRAM + '" target="_blank" rel="noopener noreferrer">@ritapirescollage</a></div>' +
       '<p class="credito"><a href="' + VECTEEZY + '" target="_blank" rel="noopener noreferrer">' + esc(t.ui["Crédito no rodapé"]) + "</a></p>" +
+      '<p class="contagem">' + esc(CONTAGEM[state.lang] || CONTAGEM.pt) + "</p>" +
       (t.transNote ? '<p class="traducao">' + esc(t.transNote) + "</p>" : "");
     document.documentElement.lang = state.lang;
     document.title = t.title + " — Rita Pires Collage";
